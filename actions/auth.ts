@@ -2,20 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { loginSchema } from "@/schemas/auth.schema";
 
 export type ActionState = {
     error?: string;
     success?: boolean;
 } | null;
-
-const loginSchema = z.object({
-    email: z.email({ error: "Correo inválido" }),
-    password: z
-        .string({ error: "Contraseña inválida" })
-        .min(8, { error: "La contraseña debe tener al menos 8 caracteres" }),
-});
 
 export async function login(
     prevState: ActionState,
