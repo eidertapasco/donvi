@@ -10,7 +10,7 @@ La versión inicial está desplegada y disponible en [donvi.vercel.app](https://
 
 ## Estado
 
-En desarrollo. El esquema para categorías, unidades, insumos, compras y renglones de compra está definido, y Supabase está integrado para consultas y manejo de sesiones. El inicio y cierre de sesión mediante correo y contraseña están implementados. Las pantallas de categorías, unidades e insumos consultan y muestran sus datos desde Supabase; el listado de insumos incluye categoría, unidad de compra, unidad de uso y rendimiento. La pantalla de compras muestra el usuario autenticado, pero todavía no permite registrar compras desde la aplicación. Las políticas RLS de `008_policies.sql` están aplicadas en las bases local y Supabase. Módulo de ventas: pendiente.
+En desarrollo. El esquema para categorías, unidades, insumos, compras y renglones de compra está definido, y Supabase está integrado para consultas y manejo de sesiones. El inicio y cierre de sesión mediante correo y contraseña están implementados. Las pantallas de categorías, unidades e insumos consultan y muestran sus datos desde Supabase. En el módulo de insumos ya se pueden consultar y crear insumos con categoría, unidad de compra, unidad de uso y rendimiento; la pantalla de compras muestra el usuario autenticado, pero todavía no permite registrar compras desde la aplicación. Las políticas RLS de `008_policies.sql` están aplicadas en las bases local y Supabase. Módulo de ventas: pendiente.
 
 ## Stack
 
@@ -27,10 +27,11 @@ Se usa `@supabase/ssr` para trabajar con sesiones y cookies en el navegador y el
 - `lib/supabase/proxy.ts`, conectado desde `proxy.ts` en la raíz, verifica y renueva la sesión sincronizando las cookies de la solicitud y la respuesta.
 - Las páginas de categorías y unidades consultan Supabase desde el servidor y se renderizan con datos de la solicitud actual.
 - `app/login/page.tsx` ofrece el formulario de inicio de sesión y muestra errores y estado de carga. `actions/auth.ts` valida los datos con Zod, inicia sesión con correo y contraseña mediante Supabase y permite cerrar la sesión.
-- Los esquemas Zod se mantienen en `schemas/`: `auth.schema.ts` valida las credenciales de inicio de sesión y `supply.schema.ts` valida los datos de insumos recibidos desde Supabase.
+- Los esquemas Zod se mantienen en `schemas/`: `auth.schema.ts` valida las credenciales de inicio de sesión; `supply.schema.ts` valida los datos del listado y la creación de insumos; `category.schema.ts` y `unit.schema.ts` validan las opciones de categoría y unidad usadas en el formulario.
 - Al iniciar sesión, se renueva la caché de rutas y se redirige a `/purchases`; al cerrar sesión, se redirige a `/login`.
 - `app/purchases/page.tsx` muestra el correo del usuario autenticado y la opción para cerrar sesión. El registro de compras aún es un espacio reservado.
-- `app/supplies/page.tsx` consulta los insumos junto con sus categorías y unidades, valida la respuesta y presenta el listado; todavía no permite crear ni editar insumos.
+- `app/supplies/page.tsx` consulta los insumos junto con sus categorías y unidades, valida la respuesta y presenta el listado con un enlace para crear insumos.
+- `app/supplies/new/page.tsx` carga las categorías y unidades disponibles para el formulario `SupplyForm.tsx`. La acción `actions/supplies.ts` valida y normaliza los datos, crea el insumo en Supabase, informa si el nombre ya existe y actualiza el listado. La edición de insumos todavía no está implementada.
 
 Cuando no hay una sesión, el proxy redirige a `/login`.
 
