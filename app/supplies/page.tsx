@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { supplyListSchema } from "@/schemas/supply.schema";
+import Link from "next/link";
 
 export default function SuppliesPage() {
     return (
@@ -58,9 +59,17 @@ async function SuppliesContent() {
     return (
         <main className="min-h-screen bg-zinc-950 p-4 text-zinc-100 sm:p-8">
             <div className="mx-auto max-w-4xl space-y-6">
-                <h1 className="text-2xl font-bold text-amber-400">
-                    Módulo Insumos
-                </h1>
+                <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-bold text-amber-400">
+                        Módulo Insumos
+                    </h1>
+                    <Link
+                        href="/supplies/new"
+                        className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-zinc-950 transition-colors hover:bg-amber-300"
+                    >
+                        + Nuevo insumo
+                    </Link>
+                </div>
                 <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-zinc-800 bg-zinc-950/60 text-xs text-zinc-400 uppercase">
