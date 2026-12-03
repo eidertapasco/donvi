@@ -10,7 +10,7 @@ La versión inicial está desplegada y disponible en [donvi.vercel.app](https://
 
 ## Estado
 
-En desarrollo. El esquema para categorías, unidades, insumos, compras y renglones de compra está definido, y Supabase está integrado para consultas y manejo de sesiones. El inicio y cierre de sesión mediante correo y contraseña están implementados. Las pantallas de categorías, unidades e insumos consultan y muestran sus datos desde Supabase. En el módulo de insumos ya se pueden consultar y crear insumos con categoría, unidad de compra, unidad de uso y rendimiento; la pantalla de compras muestra el usuario autenticado, pero todavía no permite registrar compras desde la aplicación. Las políticas RLS de `008_policies.sql` están aplicadas en las bases local y Supabase. Módulo de ventas: pendiente.
+En desarrollo. El esquema para categorías, unidades, insumos, compras y renglones de compra está definido, y Supabase está integrado para consultas y manejo de sesiones. El inicio y cierre de sesión mediante correo y contraseña están implementados. Las pantallas de categorías, unidades e insumos consultan y muestran sus datos desde Supabase. En el módulo de insumos ya se pueden consultar y crear insumos con categoría, unidad de compra, unidad de uso y rendimiento; la pantalla de compras muestra el usuario autenticado, pero todavía no permite registrar compras desde la aplicación. La función `009_create_purchase.sql` permite registrar una compra y sus renglones de forma transaccional. Las políticas RLS de `008_policies.sql` están aplicadas en las bases local y Supabase. Módulo de ventas: pendiente.
 
 ## Stack
 
@@ -52,6 +52,8 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 
 `db/008_policies.sql` define políticas RLS para la lectura de categorías y unidades, y para la lectura, inserción y actualización de insumos y compras. Para los renglones de compra también permite el borrado. Como las bases se actualizan manualmente, hay que ejecutar este script en cada entorno para aplicar las políticas.
 
+`db/009_create_purchase.sql` crea la función `create_purchase`, que recibe la fecha, el código de factura, las notas y los renglones en JSONB. La función valida que exista al menos un ítem y registra la compra y sus renglones en una sola transacción. La ejecución queda restringida a usuarios autenticados.
+
 | Archivo | Local | Supabase |
 |---|---|---|
 | 001_categories | ✅ | ✅ |
@@ -62,6 +64,7 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 | 006_purchases | ✅ | ✅ |
 | 007_purchase_items | ✅ | ✅ |
 | 008_policies | ✅ | ✅ |
+| 009_create_purchase | ✅ | ✅ |
 
 ## Decisiones de diseño
 
