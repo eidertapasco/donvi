@@ -22,7 +22,7 @@ async function NewSupplyContent() {
         supabaseClient.from("categories").select("id, name").order("name"),
         supabaseClient
             .from("units")
-            .select("id, code, name")
+            .select("id, code, name, dimension")
             .order("sort_order"),
     ]);
 
