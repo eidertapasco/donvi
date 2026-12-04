@@ -33,7 +33,16 @@ export const createSupplySchema = z.object({
         .positive("Selecciona una unidad de compra válida"),
 });
 
+export const supplyPurchaseOptionSchema = z.object({
+    id: z.number(),
+    name: z.string(),
+    reference_unit_id: z.number(),
+    units: z.object({ dimension: z.string() }),
+});
+
 export const supplyListSchema = z.array(supplyRowSchema);
+export const supplyPurchaseListSchema = z.array(supplyPurchaseOptionSchema);
 
 export type SupplyRow = z.infer<typeof supplyRowSchema>;
 export type CreateSupplyInput = z.infer<typeof createSupplySchema>;
+export type SupplyPurchaseOption = z.infer<typeof supplyPurchaseOptionSchema>;
