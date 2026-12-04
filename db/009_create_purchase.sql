@@ -26,8 +26,8 @@ BEGIN
     )
     VALUES (
         p_purchase_date,
-        p_invoice_code,
-        p_notes
+        NULLIF(p_invoice_code, ''),
+        NULLIF(p_notes, '')
     )
     RETURNING id INTO v_purchase_id;
 
