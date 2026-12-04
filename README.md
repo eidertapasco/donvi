@@ -10,7 +10,25 @@ La versión inicial está desplegada y disponible en [donvi.vercel.app](https://
 
 ## Estado
 
-En desarrollo. El esquema para categorías, unidades, insumos, compras y renglones de compra está definido, y Supabase está integrado para consultas y manejo de sesiones. El inicio y cierre de sesión mediante correo y contraseña están implementados. Las pantallas de categorías, unidades e insumos consultan y muestran sus datos desde Supabase. En el módulo de insumos ya se pueden consultar y crear insumos con categoría, unidad de compra, unidad de uso y rendimiento; la pantalla de compras muestra el usuario autenticado, pero todavía no permite registrar compras desde la aplicación. La función `009_create_purchase.sql` permite registrar una compra y sus renglones de forma transaccional. Las políticas RLS de `008_policies.sql` están aplicadas en las bases local y Supabase. Módulo de ventas: pendiente.
+En desarrollo. Supabase está integrado para autenticación, consultas y registro transaccional.
+
+Implementado:
+
+- Inicio y cierre de sesión con correo y contraseña.
+- Consulta y creación de categorías, unidades e insumos.
+- Consulta de compras, registro de nuevas compras y visualización de su detalle.
+- Validación de formularios con Zod.
+- Registro transaccional de una compra y sus renglones mediante `create_purchase`.
+- Validación de que las unidades seleccionadas sean compatibles con la unidad de referencia del insumo.
+- Normalización de textos y manejo de nombres y códigos duplicados donde aplica.
+- Tipado de las respuestas de Supabase con la salida generada de su esquema.
+
+Pendiente:
+
+- Gestión de proveedores y facturas únicas por proveedor.
+- Corrección histórica de renglones de compra.
+- Mejoras de edición y eliminación en insumos y compras.
+- Registro de ventas, inventario, pedidos, pagos, contabilidad y análisis de rentabilidad.
 
 ## Stack
 
@@ -29,9 +47,13 @@ Se usa `@supabase/ssr` para trabajar con sesiones y cookies en el navegador y el
 - `app/login/page.tsx` ofrece el formulario de inicio de sesión y muestra errores y estado de carga. `actions/auth.ts` valida los datos con Zod, inicia sesión con correo y contraseña mediante Supabase y permite cerrar la sesión.
 - Los esquemas Zod se mantienen en `schemas/`: `auth.schema.ts` valida las credenciales de inicio de sesión; `supply.schema.ts` valida los datos del listado y la creación de insumos; `category.schema.ts` y `unit.schema.ts` validan las opciones de categoría y unidad usadas en el formulario.
 - Al iniciar sesión, se renueva la caché de rutas y se redirige a `/purchases`; al cerrar sesión, se redirige a `/login`.
-- `app/purchases/page.tsx` muestra el correo del usuario autenticado y la opción para cerrar sesión. El registro de compras aún es un espacio reservado.
+- `app/purchases/page.tsx` muestra el usuario autenticado, el listado de compras, el total calculado de cada factura y enlaces para registrar una compra o ver sus detalles.
+- `app/purchases/new/PurchasesForm.tsx` permite agregar varias líneas con insumo, unidad de compra, cantidad, precio total y rendimiento real opcional. Filtra las unidades compatibles según la dimensión del insumo y evita combinar empaques con unidades distintas.
+- `actions/purchases.ts` valida el JSON enviado por el formulario, verifica insumos y unidades en Supabase y registra la compra mediante la función transaccional `create_purchase`.
+- `app/purchases/[id]/page.tsx` consulta y presenta el encabezado y los renglones de una compra.
 - `app/supplies/page.tsx` consulta los insumos junto con sus categorías y unidades, valida la respuesta y presenta el listado con un enlace para crear insumos.
 - `app/supplies/new/page.tsx` carga las categorías y unidades disponibles para el formulario `SupplyForm.tsx`. La acción `actions/supplies.ts` valida y normaliza los datos, crea el insumo en Supabase, informa si el nombre ya existe y actualiza el listado. La edición de insumos todavía no está implementada.
+- `lib/supabase/database.types.ts` contiene el tipado generado del esquema de la base de datos utilizado por el cliente de servidor.
 
 Cuando no hay una sesión, el proxy redirige a `/login`.
 
@@ -52,7 +74,7 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 
 `db/008_policies.sql` define políticas RLS para la lectura de categorías y unidades, y para la lectura, inserción y actualización de insumos y compras. Para los renglones de compra también permite el borrado. Como las bases se actualizan manualmente, hay que ejecutar este script en cada entorno para aplicar las políticas.
 
-`db/009_create_purchase.sql` crea la función `create_purchase`, que recibe la fecha, el código de factura, las notas y los renglones en JSONB. La función valida que exista al menos un ítem y registra la compra y sus renglones en una sola transacción. La ejecución queda restringida a usuarios autenticados.
+`db/009_create_purchase.sql` crea la función `create_purchase`, que recibe la fecha, el código de factura, las notas y los renglones en JSONB. La función valida que exista al menos un ítem, convierte cadenas vacías de factura y notas a `NULL` y registra la compra y sus renglones en una sola transacción. La ejecución queda restringida a usuarios autenticados.
 
 | Archivo | Local | Supabase |
 |---|---|---|
