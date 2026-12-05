@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    /* Fondos */
+    --background: #09090b;
+    --surface: #18181b;
+    --surface-secondary: #27272a;
+
+    /* Textos */
+    --foreground: #f4f4f5;
+    --muted-foreground: #a1a1aa;
+
+    /* Marca */
+    --primary: #fbbf24;
+    --primary-hover: #fcd34d;
+    --primary-foreground: #18181b;
+
+    /* Estructura */
+    --border: #3f3f46;
+
+    /* Estados */
+    --success: #22c55e;
+    --danger: #ef4444;
+    --info: #3b82f6;
 }
+
+/* =========================================
+   2. INTEGRACIÓN CON TAILWIND CSS 4
+   ========================================= */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    /* Colores */
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-surface-secondary: var(--surface-secondary);
+
+    --color-foreground: var(--foreground);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-border: var(--border);
+
+    --color-success: var(--success);
+    --color-danger: var(--danger);
+    --color-info: var(--info);
+
+    /* Tipografía */
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* =========================================
+   3. ESTILOS GLOBALES
+   ========================================= */
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), sans-serif;
 }
