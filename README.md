@@ -15,6 +15,9 @@ En desarrollo. Supabase está integrado para autenticación, consultas y registr
 Implementado:
 
 - Inicio y cierre de sesión con correo y contraseña.
+- Navegación lateral compartida y adaptable a móviles para compras, insumos, categorías y unidades; muestra la sesión activa y permite cerrar sesión.
+- Rutas del panel agrupadas bajo `app/(dashboard)/` con un layout compartido, sin cambiar las URLs públicas.
+- Tema global oscuro con colores reutilizables para superficies, texto, marca y estados.
 - Consulta y creación de categorías, unidades e insumos.
 - Consulta de compras, registro de nuevas compras y visualización de su detalle.
 - Validación de formularios con Zod.
@@ -44,15 +47,16 @@ Se usa `@supabase/ssr` para trabajar con sesiones y cookies en el navegador y el
 - `lib/supabase/server.ts` crea el cliente para páginas y componentes de servidor, usando las cookies de Next.js.
 - `lib/supabase/proxy.ts`, conectado desde `proxy.ts` en la raíz, verifica y renueva la sesión sincronizando las cookies de la solicitud y la respuesta.
 - Las páginas de categorías y unidades consultan Supabase desde el servidor y se renderizan con datos de la solicitud actual.
+- `app/(dashboard)/layout.tsx` comparte la navegación entre las rutas del panel y obtiene el usuario autenticado; `app/(dashboard)/DashboardNavigation.tsx` implementa el menú lateral adaptable y el acceso para cerrar sesión.
 - `app/login/page.tsx` ofrece el formulario de inicio de sesión y muestra errores y estado de carga. `actions/auth.ts` valida los datos con Zod, inicia sesión con correo y contraseña mediante Supabase y permite cerrar la sesión.
 - Los esquemas Zod se mantienen en `schemas/`: `auth.schema.ts` valida las credenciales de inicio de sesión; `supply.schema.ts` valida los datos del listado y la creación de insumos; `category.schema.ts` y `unit.schema.ts` validan las opciones de categoría y unidad usadas en el formulario.
 - Al iniciar sesión, se renueva la caché de rutas y se redirige a `/purchases`; al cerrar sesión, se redirige a `/login`.
-- `app/purchases/page.tsx` muestra el usuario autenticado, el listado de compras, el total calculado de cada factura y enlaces para registrar una compra o ver sus detalles.
-- `app/purchases/new/PurchasesForm.tsx` permite agregar varias líneas con insumo, unidad de compra, cantidad, precio total y rendimiento real opcional. Filtra las unidades compatibles según la dimensión del insumo, evita combinar empaques con unidades distintas y calcula el total de la factura. Antes de guardar, muestra una revisión editable del encabezado y los productos, con la opción de volver al formulario.
+- `app/(dashboard)/purchases/page.tsx` muestra el listado de compras, el total calculado de cada factura y enlaces para registrar una compra o ver sus detalles.
+- `app/(dashboard)/purchases/new/PurchasesForm.tsx` permite agregar varias líneas con insumo, unidad de compra, cantidad, precio total y rendimiento real opcional. Filtra las unidades compatibles según la dimensión del insumo, evita combinar empaques con unidades distintas y calcula el total de la factura. Antes de guardar, muestra una revisión editable del encabezado y los productos, con la opción de volver al formulario.
 - `actions/purchases.ts` valida el JSON enviado por el formulario, verifica insumos y unidades en Supabase y registra la compra mediante la función transaccional `create_purchase`.
-- `app/purchases/[id]/page.tsx` consulta y presenta el encabezado y los renglones de una compra.
-- `app/supplies/page.tsx` consulta los insumos junto con sus categorías y unidades, valida la respuesta y presenta el listado con un enlace para crear insumos.
-- `app/supplies/new/page.tsx` carga las categorías y unidades disponibles para el formulario `SupplyForm.tsx`. La acción `actions/supplies.ts` valida y normaliza los datos, crea el insumo en Supabase, informa si el nombre ya existe y actualiza el listado. La edición de insumos todavía no está implementada.
+- `app/(dashboard)/purchases/[id]/page.tsx` consulta y presenta el encabezado y los renglones de una compra.
+- `app/(dashboard)/supplies/page.tsx` consulta los insumos junto con sus categorías y unidades, valida la respuesta y presenta el listado con un enlace para crear insumos.
+- `app/(dashboard)/supplies/new/page.tsx` carga las categorías y unidades disponibles para el formulario `SupplyForm.tsx`. La acción `actions/supplies.ts` valida y normaliza los datos, crea el insumo en Supabase, informa si el nombre ya existe y actualiza el listado. La edición de insumos todavía no está implementada.
 - `lib/supabase/database.types.ts` contiene el tipado generado del esquema de la base de datos utilizado por el cliente de servidor.
 
 Cuando no hay una sesión, el proxy redirige a `/login`.
