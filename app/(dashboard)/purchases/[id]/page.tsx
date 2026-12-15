@@ -77,11 +77,6 @@ async function PurchaseDetailContent({ params }: PurchaseDetailPageProps) {
         notFound();
     }
 
-    console.log(
-        "DETALLE DE PRODUCTOS:",
-        JSON.stringify(purchase.purchase_items, null, 2)
-    );
-
     const purchaseTotal = purchase.purchase_items.reduce(
         (sum, item) => sum + Number(item.total_price),
         0
