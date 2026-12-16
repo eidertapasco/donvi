@@ -25,13 +25,14 @@ Implementado:
 - Validación de que las unidades seleccionadas sean compatibles con la unidad de referencia del insumo.
 - Normalización de textos y manejo de nombres y códigos duplicados donde aplica.
 - Tipado de las respuestas de Supabase con la salida generada de su esquema.
+- Esquema inicial de productos con datos semilla, ventas y renglones de venta, incluyendo validaciones, índices y políticas RLS.
 
 Pendiente:
 
 - Gestión de proveedores y facturas únicas por proveedor.
 - Corrección histórica de renglones de compra.
 - Mejoras de edición y eliminación en insumos y compras.
-- Registro de ventas, inventario, pedidos, pagos, contabilidad y análisis de rentabilidad.
+- Integración del catálogo de productos y del registro de ventas con la aplicación; inventario, pedidos, pagos, contabilidad y análisis de rentabilidad.
 
 ## Stack
 
@@ -80,6 +81,8 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 
 `db/009_create_purchase.sql` crea la función `create_purchase`, que recibe la fecha, el código de factura, las notas y los renglones en JSONB. La función valida que exista al menos un ítem, convierte cadenas vacías de factura y notas a `NULL` y registra la compra y sus renglones en una sola transacción. La ejecución queda restringida a usuarios autenticados.
 
+`db/010_products.sql` define el catálogo de productos, sus tipos permitidos, validación de nombres y precios, e índices y políticas RLS. `db/011_seed_products.sql` contiene los datos iniciales de productos. `db/012_sales.sql` define el encabezado de una venta y `db/013_sale_items.sql` sus renglones, con validaciones, índices para sus llaves foráneas y políticas RLS. Estos archivos se deben ejecutar manualmente en cada entorno.
+
 | Archivo | Local | Supabase |
 |---|---|---|
 | 001_categories | ✅ | ✅ |
@@ -91,6 +94,10 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 | 007_purchase_items | ✅ | ✅ |
 | 008_policies | ✅ | ✅ |
 | 009_create_purchase | ✅ | ✅ |
+| 010_products | ⏳ | ⏳ |
+| 011_seed_products | ⏳ | ⏳ |
+| 012_sales | ⏳ | ⏳ |
+| 013_sale_items | ⏳ | ⏳ |
 
 ## Decisiones de diseño
 
@@ -99,8 +106,10 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 - Cada línea de compra tiene su propia unidad, y la conversión se hace con la tabla `units`.
 - Las sentencias SQL van en mayúsculas para distinguir lo de PostgreSQL de los nombres propios.
 - Las restricciones siguen la convención `ck_tabla_columna_regla`, y los índices únicos `uq_`.
-- RLS está activado. Las políticas de `008_policies.sql` permiten el acceso a cualquier usuario autenticado, pero todavía no aíslan los datos por usuario.
+- RLS está activado. Las políticas de `008_policies.sql` permiten el acceso a cualquier usuario autenticado, pero todavía no aíslan los datos por usuario. Las tablas de productos, ventas y renglones de venta también usan políticas para usuarios autenticados; los productos y las ventas no tienen política de borrado físico.
 - Las llaves foráneas impiden borrar una compra con renglones o un insumo con compras, para proteger el historial.
+- Los productos admiten los tipos `principal` y `adicional`; se desactivan con `is_active` en vez de borrarlos.
+- Las cantidades de los renglones de venta deben ser positivas y enteras, y el precio unitario debe ser mayor que cero.
 - La categoría vive en el insumo y no en la línea de compra, para que no pueda variar de una compra a otra.
 - El rendimiento promedio vive en supplies, y el real de una compra en actual_yield.
 - Los empaques (paquete, bloque, caja...) son unidades con factor 1 que no se convierten entre sí.
