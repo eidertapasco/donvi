@@ -1,0 +1,22 @@
+INSERT INTO public.products(name, price, product_type)
+VALUES
+	('arepa sencilla', 6000, 'principal'),
+	('patacon sencilla', 6000, 'principal'),
+	('arepa especial', 8000, 'principal'),
+	('patacon especial', 8000, 'principal'),
+	('arepa super', 12000, 'principal'),
+	('patacon super', 12000, 'principal'),
+	('arepa doble', 15000, 'principal'),
+	('patacon doble', 15000, 'principal'),
+	('carne especial', 3000, 'adicional'),
+	('queso gratinado', 1500, 'adicional'),
+	('tocineta', 1500, 'adicional'),
+	('jamon', 1500, 'adicional'),
+	('ripio de papa', 1500, 'adicional'),
+	('arepa adicional', 1500, 'adicional'),
+	('patacon adicional', 1500, 'adicional'),
+	('maicitos', 1500, 'adicional'),
+	('verdura', 500, 'adicional'),
+	('gaseosa personal', 2000, 'adicional'),
+	('papas a la francesa', 4000, 'adicional'),
+	('combo papas y gaseosa', 5000, 'adicional');
