@@ -25,14 +25,14 @@ Implementado:
 - Validación de que las unidades seleccionadas sean compatibles con la unidad de referencia del insumo.
 - Normalización de textos y manejo de nombres y códigos duplicados donde aplica.
 - Tipado de las respuestas de Supabase con la salida generada de su esquema.
-- Esquema inicial de productos con datos semilla, ventas y renglones de venta, incluyendo validaciones, índices y políticas RLS.
+- Esquema inicial de productos con datos semilla, ventas, renglones de venta y pagos, incluyendo validaciones, índices y políticas RLS; la función `create_sale` registra cada venta y sus pagos de forma transaccional.
 
 Pendiente:
 
 - Gestión de proveedores y facturas únicas por proveedor.
 - Corrección histórica de renglones de compra.
 - Mejoras de edición y eliminación en insumos y compras.
-- Integración del catálogo de productos y del registro de ventas con la aplicación; inventario, pedidos, pagos, contabilidad y análisis de rentabilidad.
+- Integración del catálogo de productos y del registro de ventas y pagos con la aplicación; inventario, pedidos, contabilidad y análisis de rentabilidad.
 
 ## Stack
 
@@ -81,7 +81,9 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 
 `db/009_create_purchase.sql` crea la función `create_purchase`, que recibe la fecha, el código de factura, las notas y los renglones en JSONB. La función valida que exista al menos un ítem, convierte cadenas vacías de factura y notas a `NULL` y registra la compra y sus renglones en una sola transacción. La ejecución queda restringida a usuarios autenticados.
 
-`db/010_products.sql` define el catálogo de productos, sus tipos permitidos, validación de nombres y precios, e índices y políticas RLS. `db/011_seed_products.sql` contiene los datos iniciales de productos. `db/012_sales.sql` define el encabezado de una venta y `db/013_sale_items.sql` sus renglones, con validaciones, índices para sus llaves foráneas y políticas RLS. Estos archivos se deben ejecutar manualmente en cada entorno.
+`db/010_products.sql` define el catálogo de productos, sus tipos permitidos, validación de nombres y precios, e índices y políticas RLS. `db/011_seed_products.sql` contiene los datos iniciales de productos. `db/012_sales.sql` define el encabezado de una venta y `db/013_sale_items.sql` sus renglones, con validaciones, índices para sus llaves foráneas y políticas RLS.
+
+`db/014_sale_payments.sql` crea los pagos de cada venta: acepta los medios `efectivo` y `transferencia`, exige montos positivos, añade un índice por venta y aplica políticas RLS para usuarios autenticados. `db/015_create_sale.sql` crea la función transaccional `create_sale`, que registra el encabezado, sus renglones y sus pagos en una sola operación, y limita su ejecución a usuarios autenticados. El JSON de cada renglón acepta únicamente `product_id`, `quantity` y `note`; el precio se obtiene del producto activo en el catálogo, se guarda como `unit_price` histórico en el renglón y se usa para comprobar que la suma de los pagos coincida con el total de la venta. La función exige al menos un renglón y un pago, y valida que las cantidades sean enteros positivos y que los productos existan y estén activos. Las migraciones se deben ejecutar manualmente en cada entorno.
 
 | Archivo | Local | Supabase |
 |---|---|---|
@@ -94,10 +96,12 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 | 007_purchase_items | ✅ | ✅ |
 | 008_policies | ✅ | ✅ |
 | 009_create_purchase | ✅ | ✅ |
-| 010_products | ⏳ | ⏳ |
-| 011_seed_products | ⏳ | ⏳ |
-| 012_sales | ⏳ | ⏳ |
-| 013_sale_items | ⏳ | ⏳ |
+| 010_products | ✅ | ✅ |
+| 011_seed_products | ✅ | ✅ |
+| 012_sales | ✅ | ✅ |
+| 013_sale_items | ✅ | ✅ |
+| 014_sale_payments | ✅ | ✅ |
+| 015_create_sale | ✅ | ✅ |
 
 ## Decisiones de diseño
 
@@ -110,6 +114,7 @@ Nota: en Supabase hay que exponer las tablas a la API desde el panel. Eso no lo 
 - Las llaves foráneas impiden borrar una compra con renglones o un insumo con compras, para proteger el historial.
 - Los productos admiten los tipos `principal` y `adicional`; se desactivan con `is_active` en vez de borrarlos.
 - Las cantidades de los renglones de venta deben ser positivas y enteras, y el precio unitario debe ser mayor que cero.
+- El precio de cada renglón de venta se toma del catálogo al registrar la venta y se conserva en `sale_items.unit_price`; los pagos pueden ser en efectivo o transferencia y deben sumar el total de los renglones.
 - La categoría vive en el insumo y no en la línea de compra, para que no pueda variar de una compra a otra.
 - El rendimiento promedio vive en supplies, y el real de una compra en actual_yield.
 - Los empaques (paquete, bloque, caja...) son unidades con factor 1 que no se convierten entre sí.
