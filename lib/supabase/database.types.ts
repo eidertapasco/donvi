@@ -193,6 +193,16 @@ export type Database = {
         }
         Returns: number
       }
+      create_sale: {
+        Args: {
+          p_customer_name: string
+          p_items: Json
+          p_notes: string
+          p_payments: Json
+          p_sale_date: string
+        }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
