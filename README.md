@@ -26,13 +26,14 @@ Implementado:
 - Normalización de textos y manejo de nombres y códigos duplicados donde aplica.
 - Tipado de las respuestas de Supabase con la salida generada de su esquema.
 - Esquema inicial de productos con datos semilla, ventas, renglones de venta y pagos, incluyendo validaciones, índices y políticas RLS; la función `create_sale` registra cada venta y sus pagos de forma transaccional.
+- Acción de servidor para registrar ventas: valida los datos con Zod, devuelve errores por campo y llama a `create_sale` con la sesión autenticada de Supabase.
 
 Pendiente:
 
 - Gestión de proveedores y facturas únicas por proveedor.
 - Corrección histórica de renglones de compra.
 - Mejoras de edición y eliminación en insumos y compras.
-- Integración del catálogo de productos y del registro de ventas y pagos con la aplicación; inventario, pedidos, contabilidad y análisis de rentabilidad.
+- Interfaz del catálogo y flujo de ventas y pagos (formulario, listado y detalle); la acción de servidor para guardar ventas ya está creada y redirige provisionalmente a `/sales`. También faltan inventario, pedidos, contabilidad y análisis de rentabilidad.
 
 ## Stack
 
@@ -55,6 +56,7 @@ Se usa `@supabase/ssr` para trabajar con sesiones y cookies en el navegador y el
 - `app/(dashboard)/purchases/page.tsx` muestra el listado de compras, el total calculado de cada factura y enlaces para registrar una compra o ver sus detalles.
 - `app/(dashboard)/purchases/new/PurchasesForm.tsx` permite agregar varias líneas con insumo, unidad de compra, cantidad, precio total y rendimiento real opcional. Filtra las unidades compatibles según la dimensión del insumo, evita combinar empaques con unidades distintas y calcula el total de la factura. Antes de guardar, muestra una revisión editable del encabezado y los productos, con la opción de volver al formulario.
 - `actions/purchases.ts` valida el JSON enviado por el formulario, verifica insumos y unidades en Supabase y registra la compra mediante la función transaccional `create_purchase`.
+- `schemas/sale.schema.ts` valida las fechas, líneas y pagos de una venta; `actions/sales.ts` valida los datos del formulario en el servidor, devuelve errores en español por campo y llama a `create_sale` mediante el cliente de Supabase ligado a la sesión. Cada línea enviada contiene solo `product_id`, `quantity` y `note`; el precio lo obtiene la función SQL. Los errores técnicos del RPC se registran en el servidor y se muestra un mensaje sencillo. Tras guardar, la acción revalida y redirige a `/sales`, ruta provisional hasta que se implemente la interfaz.
 - `app/(dashboard)/purchases/[id]/page.tsx` consulta y presenta el encabezado y los renglones de una compra.
 - `app/(dashboard)/supplies/page.tsx` consulta los insumos junto con sus categorías y unidades, valida la respuesta y presenta el listado con un enlace para crear insumos.
 - `app/(dashboard)/supplies/new/page.tsx` carga las categorías y unidades disponibles para el formulario `SupplyForm.tsx`. La acción `actions/supplies.ts` valida y normaliza los datos, crea el insumo en Supabase, informa si el nombre ya existe y actualiza el listado. La edición de insumos todavía no está implementada.
