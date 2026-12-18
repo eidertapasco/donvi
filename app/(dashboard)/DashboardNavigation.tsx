@@ -11,6 +11,7 @@ type DashboardNavigationProps = {
 
 const navigationItems = [
     { label: "Compras", href: "/purchases" },
+    { label: "Ventas", href: "/sales" },
     { label: "Insumos", href: "/supplies" },
     { label: "Categorías", href: "/categories" },
     { label: "Unidades", href: "/units" },
